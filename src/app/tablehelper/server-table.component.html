@@ -1,0 +1,203 @@
+<!-- src/app/shared/server-table/server-table.component.html -->
+<div class="st-wrapper" [ngClass]="layout?.wrapperClass" [ngStyle]="containerStyle()">
+
+  <!-- Top toolbar -->
+ <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+
+  <!-- Left: Table title only -->
+  <div class="d-flex align-items-center gap-3">
+    <div *ngIf="showTableTitle && tableTitle"
+         class="d-inline-flex align-items-center text-truncate"
+         [attr.title]="tableTitleTooltip || tableTitle"
+         style="max-width: 100%">
+      <i *ngIf="tableTitleIconClass" [class]="tableTitleIconClass + ' me-2'"></i>
+      <span [class]="tableTitleClass">{{ tableTitle }}</span>
+    </div>
+  </div>
+
+  <!-- Right: Search + Add User -->
+  <div class="d-flex align-items-center ms-auto gap-2">
+    <div class="input-group input-group-sm flex-grow-0"
+         [style.maxWidth.px]="searchMaxWidth || 360"
+         [style.minWidth.px]="searchMinWidth || 220">
+      <span class="input-group-text">Search</span>
+      <input class="form-control"
+             [ngModel]="search || ''"
+             (ngModelChange)="onSearchChange($event)"
+             placeholder="type to filter..." />
+    </div>
+
+    <button *ngIf="showAddButton"
+            type="button"
+            [class]="addBtnClassString"
+            [style.minWidth.px]="addButtonMinWidth ?? null"
+            [style.width.px]="addButtonWidth ?? null"
+            (click)="onAddClick()">
+      <i *ngIf="addIconClass" [class]="addIconClass + ' me-1'"></i>
+      <span>{{ addButtonLabel || 'Add User' }}</span>
+    </button>
+  </div>
+</div>
+
+
+
+  <div [class.table-responsive]="responsive" style="position: relative;">
+    <!-- loading overlay -->
+    <div *ngIf="loading" class="st-overlay d-flex align-items-center justify-content-center">
+      <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+      <span>Loading...</span>
+    </div>
+
+    <table class="table"
+           [class.table-striped]="striped"
+           [class.table-hover]="hover"
+           [class.table-bordered]="bordered"
+           [class.table-sm]="small"
+           [ngClass]="tableClass">
+
+      <thead>
+        <tr>
+          <!-- selection checkbox (header) -->
+          <th *ngIf="selectionEnabled" style="width: 1%;">
+            <ng-container *ngIf="showHeaderSelectAll; else blankHeaderCell">
+              <input type="checkbox"
+                     [checked]="allOnPageSelected"
+                     (change)="toggleSelectAll($any($event.target).checked)" />
+            </ng-container>
+            <ng-template #blankHeaderCell>&nbsp;</ng-template>
+          </th>
+
+          <th *ngFor="let c of columns" [style.width]="c.width"
+              [class.text-end]="c.align==='right'"
+              [class.text-center]="c.align==='center'">
+            <button class="btn btn-link p-0 text-decoration-none"
+                    [class.text-reset]="!c.sortable"
+                    (click)="toggleSort(c)">
+              {{ c.header }}
+              <span *ngIf="c.sortable && sortKey === c.key">
+                {{ sortDir === 'asc' ? '▲' : '▼' }}
+              </span>
+            </button>
+          </th>
+
+          <th *ngIf="actions?.show" [style.width]="actions?.width || '1%'">
+            {{ actions?.header || 'Actions' }}
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let row of items; let i = index"
+            (click)="onRowClicked($event, row, i)">
+
+          <!-- row selection checkbox -->
+          <td *ngIf="selectionEnabled" class="align-middle">
+            <input type="checkbox"
+                   [checked]="isRowChecked(row)"
+                   (change)="toggleRowSelection(row, $any($event.target).checked)" />
+          </td>
+
+          <!-- data cells -->
+          <td *ngFor="let c of columns"
+              [class.text-end]="c.align==='right'"
+              [class.text-center]="c.align==='center'"
+              class="align-middle">
+
+            <ng-container [ngSwitch]="c.display || 'text'">
+              <ng-container *ngSwitchCase="'badge'">
+                <span [class]="cellBadgeClass(c, row)">
+                  {{ cellText(c, row) }}
+                </span>
+              </ng-container>
+
+              <ng-container *ngSwitchDefault>
+                {{ cellText(c, row) }}
+              </ng-container>
+            </ng-container>
+
+          </td>
+
+          <!-- actions -->
+          <td *ngIf="actions?.show" class="align-middle">
+            <!-- icons mode -->
+            <ng-container *ngIf="(actions?.mode || 'icons') === 'icons'; else dropdownTpl">
+              <ng-container *ngFor="let ai of (actions?.items || []); let k = index">
+                <button *ngIf="showAction(ai, row)" type="button"
+                        [class]="ai.buttonClass || 'btn btn-sm btn-outline-secondary me-1'"
+                        (click)="onActionClick(ai, row, i)">
+                  <i *ngIf="ai.iconClass" [class]="ai.iconClass"></i>
+                  <span *ngIf="!ai.iconClass">{{ ai.label }}</span>
+                </button>
+              </ng-container>
+            </ng-container>
+
+            <!-- dropdown mode -->
+            <ng-template #dropdownTpl>
+              <div class="dropdown st-dropdown d-inline-block">
+                <button type="button"
+                        [class]="actions?.dropdownButtonClass || 'btn btn-sm btn-outline-secondary'"
+                        (click)="openDropdownRowIndex = (openDropdownRowIndex === i ? null : i)">
+                  {{ actions?.dropdownLabel || 'Actions' }}
+                </button>
+                <ul class="dropdown-menu show" *ngIf="openDropdownRowIndex === i" style="position:absolute; inset:auto auto auto 0;">
+                  <li *ngFor="let ai of (actions?.items || [])" class="dropdown-item"
+                      [class.d-none]="!showAction(ai, row)"
+                      (click)="onActionClick(ai, row, i)">
+                    <i *ngIf="ai.iconClass" [class]="ai.iconClass"></i>
+                    <span class="ms-1">{{ ai.label }}</span>
+                  </li>
+                </ul>
+              </div>
+            </ng-template>
+          </td>
+        </tr>
+
+        <tr *ngIf="!items?.length">
+          <td [attr.colspan]="columns.length + (selectionEnabled ? 1 : 0) + (actions?.show ? 1 : 0)"
+              class="text-center text-muted">
+            No data
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <!-- Bottom controls: Page size (left) + Pagination (right) -->
+<div class="d-flex flex-wrap align-items-center justify-content-between mt-2">
+
+  <!-- Left: Page size -->
+  <div class="d-flex align-items-center"
+       *ngIf="paginationEnabled && showPageSizeControl">
+    <label class="me-2 mb-0 small">Page size</label>
+    <select class="form-select form-select-sm" style="width:auto"
+            [(ngModel)]="pageSize" (change)="setPageSize(pageSize)">
+      <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+    </select>
+  </div>
+
+  <!-- Right: Pagination -->
+  <nav *ngIf="paginationEnabled && totalPages > 1" class="ms-auto">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item" [class.disabled]="page === 1">
+        <a class="page-link" (click)="setPage(1)">«</a>
+      </li>
+      <li class="page-item" [class.disabled]="page === 1">
+        <a class="page-link" (click)="setPage(page - 1)">‹</a>
+      </li>
+
+      <li class="page-item" *ngFor="let p of pages()" [class.active]="page === p">
+        <a class="page-link" (click)="setPage(p)">{{ p }}</a>
+      </li>
+
+      <li class="page-item" [class.disabled]="page >= totalPages">
+        <a class="page-link" (click)="setPage(page + 1)">›</a>
+      </li>
+      <li class="page-item" [class.disabled]="page >= totalPages">
+        <a class="page-link" (click)="setPage(totalPages)">»</a>
+      </li>
+    </ul>
+  </nav>
+</div>
+
+</div>

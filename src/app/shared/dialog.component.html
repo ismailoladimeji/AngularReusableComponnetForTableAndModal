@@ -1,0 +1,26 @@
+<div class="dialog-backdrop" *ngIf="visible">
+  <div class="dialog-box" [ngClass]="ngClass" [ngStyle]="style">
+    <div class="dialog-header">
+      <h4 class="dialog-title">{{ title }}</h4>
+      <button type="button" class="dialog-close" (click)="close()">×</button>
+    </div>
+
+    <div class="dialog-body">
+      <!-- ⬇️ Just project whatever the parent places between <app-dialog> ... </app-dialog> -->
+      <ng-content></ng-content>
+
+      <div class="dialog-footer">
+        <button class="btn btn-secondary btn-sm" (click)="close()">{{ noText }}</button>
+        <button
+          *ngIf="isNo"
+          class="btn btn-primary btn-sm"
+          (click)="onSave()"
+          [disabled]="isLoading || disableButton"
+        >
+          <span [class]="isLoading ? 'fa fa-spinner fa-spin' : 'fa fa-save'"></span>
+          &nbsp; {{ yesText }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

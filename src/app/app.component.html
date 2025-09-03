@@ -1,0 +1,158 @@
+<h2 style="margin:12px 0">App is running ✅</h2>
+
+<button class="btn btn-primary" (click)="onCreate()">Create Vendor Specialization</button>
+
+<br>
+
+<!-- <h2>Demo</h2>
+<app-table-outlet outletId="mainTable"></app-table-outlet> -->
+
+<!-- src/app/app.component.html -->
+<h3>Vendor Specializations</h3>
+
+<br>
+ <app-server-table
+    [columns]="cols1"
+    [items]="ctl1.rows"
+    [total]="ctl1.total"
+    [loading]="ctl1.loading"
+
+    [page]="ctl1.query.page ?? 1"
+    [pageSize]="ctl1.query.pageSize ?? 10"
+    [pageSizeOptions]="[5,10,20,50]"
+
+    [sortKey]="ctl1.query.sortKey ?? null"
+    [sortDir]="ctl1.query.sortDir ?? null"
+    [search]="ctl1.query.search ?? null"
+    [filters]="ctl.query.filters ?? {}"
+
+    [selectionEnabled]="true"
+    rowIdKey="id"
+
+    [striped]="true"
+    [hover]="true"
+    [bordered]="true"
+    [small]="false"
+    [responsive]="true"
+    [tableClass]="'align-middle'"
+
+    [layout]="{ align: 'center', width: '90%', minWidth: '600px', padding:'8px 12px' }"
+    [actions]="actionsCfg2"
+
+    [showAddButton]="true"
+    [addButtonLabel]="'Create Workflow'"
+    [addIconClass]="'bi bi-person-plus'"
+    [addButtonMinWidth]="100"
+    [addButtonSize]="'md'"
+    [addButtonClass]="'btn-primary'"
+    (add)="onAddFromToolbar()"
+
+    [selectionEnabled]="true"
+    [showHeaderSelectAll]="true"
+    [paginationEnabled]="true"
+    [showPageSizeControl]="true"
+
+    [tableTitle]="'Vendor Specializations'"
+    [tableTitleIconClass]="'bi bi-people'"
+    [tableTitleClass]="'h5 mb-0 fw-bold'"
+    [tableTitleTooltip]="'Vendor specializations'"
+
+    (load)="onLoad1($event)"
+    (action)="onAction1($event)"
+    (selectionChange)="onSelectionChange1($event)"
+    (rowClick)="onRowClick1($event)"
+  ></app-server-table>
+<br>
+<app-dialog
+  #dialog
+  (onSaveClick)="Selecteditems == null ? onSave() : onEditData()"
+  [disableButton]="!item.specializationName"
+>
+  <div class="container" style="margin-top:12px">
+    <form #myForm="ngForm" novalidate class="form">
+      <div class="form-group">
+        <div class="col-md-10">
+          <label for="ex3">Enter Name of Specialization</label>
+          <input
+            required
+            class="form-control form-control-lg"
+            [(ngModel)]="item.specializationName"
+            [ngModelOptions]="{ standalone: true }"
+            type="text"
+            id="ex3"
+          />
+        </div>
+      </div>
+    <button class="btn btn-link p-0" type="button" (click)="openCalendar()">+ Create Calendar</button>
+    </form>
+  </div>
+  <hr>
+
+    <app-server-table
+    [columns]="cols2"
+    [items]="ctl.rows"
+    [total]="ctl.total"
+    [loading]="ctl.loading"
+
+    [page]="ctl.query.page ?? 1"
+    [pageSize]="ctl.query.pageSize ?? 10"
+    [pageSizeOptions]="[5,10,20,50]"
+
+    [sortKey]="ctl.query.sortKey ?? null"
+    [sortDir]="ctl.query.sortDir ?? null"
+    [search]="ctl.query.search ?? null"
+    [filters]="ctl.query.filters ?? {}"
+
+    [selectionEnabled]="true"
+    rowIdKey="id"
+
+    [striped]="true"
+    [hover]="true"
+    [bordered]="true"
+    [small]="false"
+    [responsive]="true"
+    [tableClass]="'align-middle'"
+
+    [layout]="{ align: 'center', width: '90%', minWidth: '600px', padding:'8px 12px' }"
+    [actions]="actionsCfg2"
+
+    (load)="onLoad2($event)"
+    (action)="onAction2($event)"
+    (selectionChange)="onSelectionChange($event)"
+    (rowClick)="onRowClick2($event)"
+  ></app-server-table>
+
+</app-dialog>
+
+<!-- <div
+  bsModal
+  appBsModal="createCalendar"
+  class="modal fade"
+  tabindex="-1"
+  role="dialog"
+  [config]="{ backdrop: 'static' }"
+>
+
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Create Calendar</h4>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Title</label>
+          <input class="form-control">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm">Close</button>
+        <button class="btn btn-primary btn-sm">Save</button>
+      </div>
+    </div>
+  </div>
+</div> -->
+
+
+<app-createcalender></app-createcalender>

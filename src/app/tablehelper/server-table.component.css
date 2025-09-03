@@ -1,0 +1,16 @@
+/* src/app/shared/server-table/server-table.component.css */
+.st-wrapper { width: 100%; position: relative; }
+.table { margin-bottom: 0; }
+
+.st-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.6);
+  z-index: 2;
+}
+
+.dropdown-menu.show {
+  display: block;
+  min-width: 8rem;
+  z-index: 3;
+}

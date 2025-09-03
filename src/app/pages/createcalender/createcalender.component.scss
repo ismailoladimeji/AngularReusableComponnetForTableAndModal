@@ -1,0 +1,9 @@
+/* Re-enable clicks inside the dialog */
+.modal.show .modal-dialog {
+  pointer-events: auto;
+}
+
+/* Keep the backdrop from stealing clicks (especially for 'static' backdrops) */
+.modal-backdrop.fade.show {
+  pointer-events: none;
+}

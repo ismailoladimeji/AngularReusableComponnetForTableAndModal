@@ -1,0 +1,28 @@
+<ng-container *ngIf="state as vm">
+  <div class="app-table-outlet"
+       [ngClass]="vm.wrapperClass"
+       [ngStyle]="containerStyle(vm)">
+
+    <h5 *ngIf="vm.title" class="mb-2">{{ vm.title }}</h5>
+
+    <div [class.table-responsive]="vm.responsive">
+      <table class="table"
+             [class.table-striped]="vm.striped"
+             [class.table-hover]="vm.hover"
+             [class.table-bordered]="vm.bordered"
+             [class.table-sm]="vm.small"
+             [ngClass]="vm.tableClass">
+        <thead>
+          <tr>
+            <th *ngFor="let c of vm.columns">{{ c }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of vm.rows">
+            <td *ngFor="let cell of r">{{ cell }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</ng-container>
